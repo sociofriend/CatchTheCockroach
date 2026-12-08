@@ -38,11 +38,11 @@ jobs:
           mkdir -p shots
           xcodebuild build -project "Kill The Cockroach.xcodeproj" -target "Kill The Cockroach Watch App" \
             -configuration Debug -destination "platform=watchOS Simulator,id=$UDID" \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
 
       - name: Launch and screenshot
         run: |
-          APP=$(find build/Build/Products/Debug-watchsimulator -maxdepth 1 -name '*.app' | head -1)
+          APP=$(find build/Debug-watchsimulator -maxdepth 1 -name '*.app' | head -1)
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           echo "Bundle: $BUNDLE_ID  App: $APP"
           xcrun simctl boot "$UDID" || true
