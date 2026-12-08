@@ -1,11 +1,40 @@
-This watchOS app is a lightweight, distraction-free game designed to offer quick and engaging interactions on Apple Watch.
+# Kill The Cockroach
 
-The core gameplay features a countdown timer and a target that must be reached within the allotted time. Haptic feedback provides immediate response upon success or failure, and celebratory animations enhance the user experience in the event of a win. The game automatically resets after each round, ensuring a continuous and seamless experience.
+A quick tap game for Apple Watch, made for children's watches. Tap the cockroach 5 to 7 times
+(the target changes each round) before the 10-second timer runs out.
 
-This app prioritizes user privacy and safety:
-	•	No user accounts or registration required
-	•	No internet, Bluetooth, or local network access
-	•	No location tracking or API integrations
-	•	No data collection or encryption mechanisms involved
+Privacy policy: https://syntheastudio.com/kill-the-cockroach/privacy.html
 
-Optimized for performance and simplicity, this app is particularly well-suited for children’s Apple Watches.
+## Platform
+
+watchOS 11.6 or later. Watch-only app, no iPhone companion.
+
+## Features
+
+- A cockroach that jumps to a new spot on the screen, with 15 looks and random backgrounds.
+- Score and countdown shown at the bottom; the round resets by itself.
+- Haptics for a win or a miss, and one of seven celebrations on a win: balloons, confetti, fireworks, heart burst, rainbow wave, sparkle, starburst.
+- No accounts, no network, no location, no data collection.
+
+## Architecture
+
+SwiftUI, Swift 5. A small single-screen game: `ContentView` holds the round state, `GameTimer`
+(`ObservableObject` with `@Published timeRemaining`) runs the countdown, and each celebration is its
+own view in `Animations/`. No BaseKit and no packages.
+
+## Structure
+
+```
+Kill The Cockroach Watch App/
+  Kill_The_CockroachApp.swift   entry point
+  ContentView.swift             the game: target, score, timer, haptics, celebration pick
+  GameTimer.swift               countdown
+  Animations/                   Balloon, Confetti, Fireworks, HeartBurst, RainbowWave, Sparkle, Starburst (+ StarShape)
+  Assets.xcassets               cockroach and background images, app icon
+Privacy Policy                  policy text (published on the site)
+```
+
+## Build and run
+
+Open `Kill The Cockroach.xcodeproj` in Xcode 26 or later and run the **Kill The Cockroach Watch App**
+scheme on an Apple Watch simulator or a paired watch.
