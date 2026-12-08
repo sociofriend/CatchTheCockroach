@@ -1,4 +1,5 @@
 {"version": 1, "files": {
+".github/workflows/watchos-sim.yml": {"sha256": "aa630f7c9457ff0c", "purpose": ""},
 ".mcp.json": {"sha256": "01d15480fc9cf196", "purpose": "Project MCP servers for Claude Code: graphify (code graph from graphify-out/graph.json)."},
 "CLAUDE.md": {"sha256": "f682ec408739d1f7", "purpose": "Kill The Cockroach (watchOS)"},
 "Kill The Cockroach Watch App/Animations/BalloonView.swift": {"sha256": "869024ffd020ea05", "purpose": "Win celebration: rising balloons.", "types": ["BalloonView"], "imports": ["SwiftUI"]},

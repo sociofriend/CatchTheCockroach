@@ -1,0 +1,64 @@
+name: watchOS Simulator
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: watchos-sim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Pick watchOS simulator
+        run: |
+          xcodebuild -version && swift --version
+          UDID=$(xcrun simctl list devices available Watch -j | python3 -c '
+          import json, re, sys
+          d = json.load(sys.stdin)["devices"]
+          v = lambda k: tuple(int(n) for n in re.findall(r"\d+", k.split("watchOS-")[-1]))
+          ks = sorted((k for k in d if "watchOS" in k and d[k]), key=v, reverse=True)
+          print(d[ks[0]][0]["udid"])')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: Build for watchOS simulator
+        run: |
+          set -o pipefail
+          mkdir -p shots
+          xcodebuild build -project "Kill The Cockroach.xcodeproj" -target "Kill The Cockroach Watch App" \
+            -configuration Debug -destination "platform=watchOS Simulator,id=$UDID" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+
+      - name: Launch and screenshot
+        run: |
+          APP=$(find build/Build/Products/Debug-watchsimulator -maxdepth 1 -name '*.app' | head -1)
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "Bundle: $BUNDLE_ID  App: $APP"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          sleep 8
+          xcrun simctl io "$UDID" screenshot shots/launch.png
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact \
+            --predicate "process == \"$(basename "$APP" .app)\"" > shots/app.log || true
+          xcrun simctl shutdown "$UDID"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-results
+          path: |
+            shots
+            xcodebuild.log
